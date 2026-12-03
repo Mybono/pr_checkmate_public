@@ -857,6 +857,25 @@
       "description": "Prettier settings.",
       "type": "object",
       "properties": {
+        "enabled": {
+          "description": "Run the check. false has the same effect as severity: { \"Prettier\": \"off\" }.",
+          "type": "boolean",
+          "default": true
+        },
+        "extensions": {
+          "description": "Extensions to format in addition to the built-in ts, tsx, js, jsx, json and md, for example [\"yml\", \"yaml\"]. Appended, never replacing. Files under .github, .gitlab and .circleci are reachable for these extensions only.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ignore": {
+          "description": "Globs of repo-relative paths Prettier must not touch, applied on top of .prettierignore.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "config": {
           "description": "Prettier options.",
           "type": "object",

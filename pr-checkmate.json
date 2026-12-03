@@ -308,6 +308,12 @@
     "ignorePatterns": []
   },
   "prettier": {
+    "//enabled": "Set false to turn the Prettier check off entirely (the same as severity: { \"Prettier\": \"off\" }).",
+    "enabled": true,
+    "//extensions": "Extensions to format on top of the built-in ts, tsx, js, jsx, json and md, e.g. [\"yml\", \"yaml\"]. APPENDED. Files under .github, .gitlab and .circleci are reachable for these extensions only.",
+    "extensions": [],
+    "//ignore": "Globs of repo-relative paths Prettier must not touch, on top of .prettierignore.",
+    "ignore": [],
     "rules": {}
   },
   "cspell": {

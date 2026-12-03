@@ -33,40 +33,58 @@ is deleted in a `finally` block.
 `ctx.write` decides the run mode: `--write` rewrites files in place, `--check` (the default)
 only reports which files are not formatted.
 
-| Property | Value |
-|---|---|
-| Display name | `Prettier` |
-| Phase | `format` |
-| CLI command | `npx pr-checkmate prettier` |
-| Config key | `prettier` |
-| Toolchain | Bundled |
-| Source | `src/core/checks/languages/prettier.ts` |
+| Property     | Value                                   |
+| ------------ | --------------------------------------- |
+| Display name | `Prettier`                              |
+| Phase        | `format`                                |
+| CLI command  | `npx pr-checkmate prettier`             |
+| Config key   | `prettier`                              |
+| Toolchain    | Bundled                                 |
+| Source       | `src/core/checks/languages/prettier.ts` |
 
 ## When it applies
 
-`ctx.languages` includes `typescript` or `javascript`. There is no `enabled` flag on this
-check; use `severity: { "Prettier": "off" }` to switch it off.
+`ctx.languages` includes `typescript` or `javascript`, and `prettier.enabled` is not `false`.
 
 Target files are `*.ts`, `*.tsx`, `*.js`, `*.jsx`, `*.json`, `*.md` — a broader glob than
-[ESLint](eslint.md)'s, since Prettier also formats JSON and Markdown — restricted to the
-configured `sourcePath`(s). In a PR, only changed files (added/copied/modified/renamed) are
-checked; outside a PR, every matching tracked file is. If no target files are found, the check
-passes without invoking Prettier.
+[ESLint](eslint.md)'s, since Prettier also formats JSON and Markdown — plus any extensions listed
+in `prettier.extensions`, restricted to the configured `sourcePath`(s). In a PR, only changed
+files (added/copied/modified/renamed) are checked; outside a PR, every matching tracked file is.
+Files matching `prettier.ignore` are dropped. If no target files remain, the check passes without
+invoking Prettier.
 
 ## Configuration
 
-The runtime config key is `prettier.rules` — read straight from `pr-checkmate.json` on disk,
+The Prettier options key is `prettier.rules` — read straight from `pr-checkmate.json` on disk,
 the same key `npx pr-checkmate init` writes — not `prettier.config`, which appears in the
 `PRCheckMateConfig` TypeScript interface but is not consulted by this check.
 
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `prettier.rules` | object | `{ "semi": true, "singleQuote": true, "trailingComma": "all", "bracketSpacing": true, "arrowParens": "avoid", "printWidth": 100 }` | Prettier options, merged over the defaults one key at a time |
+| Key                   | Type     | Default                                                                                                                            | Meaning                                                                                                                                                                                            |
+| --------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prettier.enabled`    | boolean  | `true`                                                                                                                             | `false` switches the check off, like `severity: { "Prettier": "off" }`                                                                                                                             |
+| `prettier.extensions` | string[] | `[]`                                                                                                                               | Extensions to format on top of `ts`, `tsx`, `js`, `jsx`, `json`, `md`. Appended, never replacing. Accepts `yml`, `.yml` or `*.yml`; anything that is not a plain extension is reported and skipped |
+| `prettier.ignore`     | string[] | `[]`                                                                                                                               | Globs of repo-relative paths Prettier must not touch. Applied on top of `.prettierignore`, not instead of it                                                                                       |
+| `prettier.rules`      | object   | `{ "semi": true, "singleQuote": true, "trailingComma": "all", "bracketSpacing": true, "arrowParens": "avoid", "printWidth": 100 }` | Prettier options, merged over the defaults one key at a time                                                                                                                                       |
 
-Only consulted when the repository has none of its own Prettier config files — see
-[Overview](#overview).
+`prettier.rules` is only consulted when the repository has none of its own Prettier config files —
+see [Overview](#overview). `enabled`, `extensions` and `ignore` always apply.
 
-### Example
+Extra extensions are the only way to reach the CI directories `.github`, `.gitlab` and
+`.circleci`, which every check ignores by default: `["yml", "yaml"]` formats workflow files,
+while `.github/*.md` and `.github/*.json` stay out of scope.
+
+### Example: format YAML as well
+
+```json
+{
+  "prettier": {
+    "extensions": ["yml", "yaml"],
+    "ignore": ["iac/slo-template.yaml"]
+  }
+}
+```
+
+### Example: change Prettier's options
 
 ```json
 {
@@ -80,6 +98,12 @@ Only consulted when the repository has none of its own Prettier config files —
 ```
 
 ## Disabling
+
+```json
+{ "prettier": { "enabled": false } }
+```
+
+or, through the universal switch:
 
 ```json
 { "severity": { "Prettier": "off" } }
