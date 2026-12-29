@@ -15,14 +15,14 @@ the strength of being one line.
 
 ### Categories
 
-| Category | Matches | Logged as |
-|---|---|---|
-| Environment files (`.env`) | `.env`, `.env.*`, and the same in any directory — **except templates**, see below | ❌ error |
-| Private keys and certificates | `.pem` `.key` `.p12` `.pfx` `.crt` `.cer` `.der` `.jks` `.keystore` | ❌ error |
-| CI/CD pipeline config | `.github/workflows/`, `.gitlab-ci.yml`, `.circleci/`, `.travis.yml`, `Jenkinsfile`, `.buildkite/` | ⚠️ warn |
-| Auth / authorization middleware | `middleware\|guards\|interceptors` paths containing `auth\|jwt\|session\|token\|oauth\|rbac`; also `auth.ts`, `jwt.js`, `session.mjs` | ⚠️ warn |
-| Infrastructure and deployment | `docker-compose.yml`, `Dockerfile*`, `terraform/`, `*.tf`, `kubeconfig`, `helm/` | ⚠️ warn |
-| Package manager lockfiles | `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` | ⚠️ warn |
+| Category                        | Matches                                                                                                                               | Logged as |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Environment files (`.env`)      | `.env`, `.env.*`, and the same in any directory — **except templates**, see below                                                     | ❌ error  |
+| Private keys and certificates   | `.pem` `.key` `.p12` `.pfx` `.crt` `.cer` `.der` `.jks` `.keystore`                                                                   | ❌ error  |
+| CI/CD pipeline config           | `.github/workflows/`, `.gitlab-ci.yml`, `.circleci/`, `.travis.yml`, `Jenkinsfile`, `.buildkite/`                                     | ⚠️ warn   |
+| Auth / authorization middleware | `middleware\|guards\|interceptors` paths containing `auth\|jwt\|session\|token\|oauth\|rbac`; also `auth.ts`, `jwt.js`, `session.mjs` | ⚠️ warn   |
+| Infrastructure and deployment   | `docker-compose.yml`, `Dockerfile*`, `terraform/`, `*.tf`, `kubeconfig`, `helm/`                                                      | ⚠️ warn   |
+| Package manager lockfiles       | `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`                                                                                    | ⚠️ warn   |
 
 A file can land in more than one category and is then reported under each.
 
@@ -35,13 +35,13 @@ off. You do not need `ignorePaths` for it.
 The exclusion matches the **end** of the path only, so a real file named to sort next to the template
 is still caught: `.env.example` is clean, `.env.example.local` is not.
 
-| Property | Value |
-|---|---|
-| Display name | `Sensitive Files` |
-| Phase | `informational` |
-| CLI command | `npx pr-checkmate sensitive-files` |
-| Config key | `sensitiveFileGuard` |
-| Source | `src/core/checks/security/sensitive-file-guard.ts` |
+| Property     | Value                                              |
+| ------------ | -------------------------------------------------- |
+| Display name | `Sensitive Files`                                  |
+| Phase        | `informational`                                    |
+| CLI command  | `npx pr-checkmate sensitive-files`                 |
+| Config key   | `sensitiveFileGuard`                               |
+| Source       | `src/core/checks/security/sensitive-file-guard.ts` |
 
 ## When it applies
 
@@ -55,13 +55,13 @@ a workflow is as noteworthy as adding one.
 
 ## Configuration
 
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `sensitiveFileGuard.enabled` | boolean | `true` | Set `false` to skip the check |
-| `sensitiveFileGuard.ignorePaths` | glob[] | `[]` | Files this check never looks at |
-| `excludePaths` (top level) | glob[] | `[]` | Applies here too — the one global exclusion this check honours |
-| `sensitiveFileGuard.failOn` | `error` \| `warn` \| `never` | `"error"` | What a finding rated `error` does to the run |
-| `sensitiveFileGuard.severityOverrides` | map | `{}` | Re-level one category by its label |
+| Key                                    | Type                         | Default   | Meaning                                                        |
+| -------------------------------------- | ---------------------------- | --------- | -------------------------------------------------------------- |
+| `sensitiveFileGuard.enabled`           | boolean                      | `true`    | Set `false` to skip the check                                  |
+| `sensitiveFileGuard.ignorePaths`       | glob[]                       | `[]`      | Files this check never looks at                                |
+| `excludePaths` (top level)             | glob[]                       | `[]`      | Applies here too — the one global exclusion this check honours |
+| `sensitiveFileGuard.failOn`            | `error` \| `warn` \| `never` | `"error"` | What a finding rated `error` does to the run                   |
+| `sensitiveFileGuard.severityOverrides` | map                          | `{}`      | Re-level one category by its label                             |
 
 **`sourcePath` and `ignoreDirs` are deliberately NOT applied.** A committed `.env` inside `dist/`
 is still a committed secret, and a private key outside `sourcePath` is still a private key, so this
@@ -108,7 +108,7 @@ Or make touching a sensitive path a hard gate that requires a deliberate overrid
   was touched.
 - Occurrence counts are suppressed in the log (`showCount: false`) because listing the file paths is
   the useful output, not how many matched a category.
-- `.gitignore` is not consulted. A file that is tracked *and* ignored still appears in the diff and is
+- `.gitignore` is not consulted. A file that is tracked _and_ ignored still appears in the diff and is
   still reported.
 - If the diff cannot be read the check returns `skip('diff unavailable')`, and a file list git cannot
   produce gives `skip('git unavailable')`. Neither is a pass: a repository we failed to read is not a

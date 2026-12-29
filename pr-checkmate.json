@@ -186,6 +186,60 @@
     "requireTicket": false,
     "keywords": ["TODO", "FIXME", "XXX", "HACK"]
   },
+  "//policy": "WHO SETS THE RULES. In a CI pull-request run the settings are read from the base branch, so a PR cannot relax its own review; changes to this file apply after merge. 'head' reads the PR's copy.",
+  "policy": {
+    "source": "base"
+  },
+  "//childEnv": "Tools run without tokens and passwords in their environment. List variable names in 'allow' if a tool of yours needs one.",
+  "childEnv": {
+    "allow": []
+  },
+  "//run.onToolFailure": "What happens when a tool did not run (crash, no download, timeout): 'warn' or 'error'. A string applies to every check.",
+  "run": {
+    "onToolFailure": {
+      "default": "warn",
+      "Security Scan": "error"
+    }
+  },
+  "gateTampering": {
+    "enabled": true,
+    "severity": "warn",
+    "ignorePaths": []
+  },
+  "dependencyVetting": {
+    "enabled": true,
+    "severity": "error",
+    "ignore": [],
+    "reportReview": false,
+    "maxDependencies": 30
+  },
+  "lockfileIntegrity": {
+    "enabled": true,
+    "severity": "error",
+    "allowedHosts": ["registry.npmjs.org", "registry.yarnpkg.com"],
+    "requireIntegrity": true,
+    "ignorePaths": []
+  },
+  "packageManagerGuard": {
+    "enabled": true,
+    "severity": "error",
+    "ignorePaths": []
+  },
+  "//trojanSource": "Without 'severity', bidirectional controls fail the run and zero-width characters only warn.",
+  "trojanSource": {
+    "enabled": true,
+    "checkInvisible": true,
+    "ignorePaths": []
+  },
+  "committedArtifacts": {
+    "enabled": true,
+    "severity": "warn",
+    "binaries": true,
+    "executables": true,
+    "symlinks": true,
+    "vendoredDirs": true,
+    "ignorePaths": []
+  },
   "lockfileDrift": {
     "enabled": true,
     "severity": "warn"

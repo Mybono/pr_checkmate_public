@@ -18,15 +18,15 @@ Matched files:
 
 ### What it looks for
 
-| Finding | Why it matters |
-|---|---|
-| `FROM …:latest` | The base image is mutable — pin a version or a digest |
-| `USER root` | The container runs privileged; drop to a non-root user |
-| `curl`/`wget` piped to `sh`/`bash` | Executes whatever the server returns today, unreviewed and unverified |
-| `ADD https://…` | Fetches over the network with no checksum — prefer `COPY`, or verify a digest |
-| `ENV`/`ARG` holding `PASSWORD`, `SECRET`, `TOKEN`, `API_KEY`, `ACCESS_KEY` | Values baked into `ENV` persist in the image layers and in `docker history` |
-| `--insecure` / `--no-check-certificate` | Disables TLS verification during the build |
-| `sudo` inside `RUN` | Unnecessary in a container build, and usually a sign that `USER` was switched too early |
+| Finding                                                                    | Why it matters                                                                          |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `FROM …:latest`                                                            | The base image is mutable — pin a version or a digest                                   |
+| `USER root`                                                                | The container runs privileged; drop to a non-root user                                  |
+| `curl`/`wget` piped to `sh`/`bash`                                         | Executes whatever the server returns today, unreviewed and unverified                   |
+| `ADD https://…`                                                            | Fetches over the network with no checksum — prefer `COPY`, or verify a digest           |
+| `ENV`/`ARG` holding `PASSWORD`, `SECRET`, `TOKEN`, `API_KEY`, `ACCESS_KEY` | Values baked into `ENV` persist in the image layers and in `docker history`             |
+| `--insecure` / `--no-check-certificate`                                    | Disables TLS verification during the build                                              |
+| `sudo` inside `RUN`                                                        | Unnecessary in a container build, and usually a sign that `USER` was switched too early |
 
 All seven are tagged `warn`; none is tagged `error`.
 
@@ -35,13 +35,13 @@ a location, holds no value, and is exactly how Docker and Kubernetes tell you to
 is not reported. Flagging the recommended practice alongside the mistake teaches people to obscure the
 variable name, which makes the next real secret harder to spot rather than easier.
 
-| Property | Value |
-|---|---|
-| Display name | `Dockerfile Security` |
-| Phase | `informational` |
-| CLI command | `npx pr-checkmate dockerfile-security` |
-| Config key | `dockerfileSecurity` |
-| Source | `src/core/checks/security/dockerfile-security.ts` |
+| Property     | Value                                             |
+| ------------ | ------------------------------------------------- |
+| Display name | `Dockerfile Security`                             |
+| Phase        | `informational`                                   |
+| CLI command  | `npx pr-checkmate dockerfile-security`            |
+| Config key   | `dockerfileSecurity`                              |
+| Source       | `src/core/checks/security/dockerfile-security.ts` |
 
 ## When it applies
 
@@ -55,10 +55,10 @@ The check passes immediately when the PR touches no Dockerfile. `ignoreDirs` app
 
 ## Configuration
 
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `dockerfileSecurity.enabled` | boolean | `true` | Set `false` to skip the check |
-| `dockerfileSecurity.ignore` | string[] | `[]` | Finding **labels** to mute, matched as case-insensitive substrings |
+| Key                          | Type     | Default | Meaning                                                            |
+| ---------------------------- | -------- | ------- | ------------------------------------------------------------------ |
+| `dockerfileSecurity.enabled` | boolean  | `true`  | Set `false` to skip the check                                      |
+| `dockerfileSecurity.ignore`  | string[] | `[]`    | Finding **labels** to mute, matched as case-insensitive substrings |
 
 The pattern list and the Dockerfile globs themselves are fixed in the source and cannot be extended
 through configuration.

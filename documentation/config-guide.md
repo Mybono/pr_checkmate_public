@@ -1,6 +1,7 @@
 # Writing your `pr-checkmate.json`
 
 <!-- docs-nav -->
+
 [Docs](README.md) · **Config guide** · [Check reference](checks/INDEX.md) · [How checks work](checks/concepts.md) · [Running in CI](ci-setup.md) · [Migrating](migrating.md) · [Architecture](architecture-and-approach.md) · [Authoring a check](authoring-checks.md) · [AI agents](ai-agents.md) · [Claude Code plugin](claude-code-plugin.md)
 
 ---
@@ -50,13 +51,13 @@ Two things to know first:
 The summary is the input to your config. Each row is one of these, and only the last two are worth
 configuring:
 
-| Bucket                | What it looks like                                                                               | What to do                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| **True finding**      | A real bug, typo, weak hash, or vulnerable dependency                                            | Fix the code. Do not touch the config                                                                         |
-| **Not applicable**    | A check for a language you do not have                                                           | Nothing — it never registered. Absent rows need no config                                                     |
+| Bucket                | What it looks like                                                                               | What to do                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **True finding**      | A real bug, typo, weak hash, or vulnerable dependency                                            | Fix the code. Do not touch the config                                                                                                 |
+| **Not applicable**    | A check for a language you do not have                                                           | Nothing — it never registered. Absent rows need no config                                                                             |
 | **Missing toolchain** | `⏭️ ktlint: not installed — brew install ktlint · …`                                             | Nothing. A skip never fails a PR, and it names the command that installs the tool. Only add a key to keep it off _after_ someone does |
-| **Wrong target**      | The finding is about generated, vendored, or tool-owned files                                    | Scope the check — an `ignore`/`allow`/`ignorePaths` list                                                      |
-| **Wrong for my repo** | The check is sound but the convention it enforces is not yours, or its tool conflicts with yours | Turn it off with a measured reason, or re-tune its threshold                                                  |
+| **Wrong target**      | The finding is about generated, vendored, or tool-owned files                                    | Scope the check — an `ignore`/`allow`/`ignorePaths` list                                                                              |
+| **Wrong for my repo** | The check is sound but the convention it enforces is not yours, or its tool conflicts with yours | Turn it off with a measured reason, or re-tune its threshold                                                                          |
 
 Two questions resolve most rows:
 
@@ -218,27 +219,27 @@ language and each heavy check is fetched on the first run that needs it, into
 
 Which tooling a repository needs is decided by its files and its config, not by a marker:
 
-| Profile | Fetched when | Size matters because |
-| --- | --- | --- |
-| `js` | the repository has TypeScript or JavaScript files | ESLint, TypeScript, Prettier, knip — the largest by far |
-| `python`, `pytypes` | Python files; `pytypes` only unless `python.typecheck: false` | Ruff, pyright |
-| `go`, `cpp` | Go / C++ files | gofmt, clang-format |
-| `spellcheck`, `markdown`, `commitlint`, `duplicate` | the check is not switched off | cspell, markdownlint, commitlint, jscpd |
+| Profile                                             | Fetched when                                                  | Size matters because                                    |
+| --------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------- |
+| `js`                                                | the repository has TypeScript or JavaScript files             | ESLint, TypeScript, Prettier, knip — the largest by far |
+| `python`, `pytypes`                                 | Python files; `pytypes` only unless `python.typecheck: false` | Ruff, pyright                                           |
+| `go`, `cpp`                                         | Go / C++ files                                                | gofmt, clang-format                                     |
+| `spellcheck`, `markdown`, `commitlint`, `duplicate` | the check is not switched off                                 | cspell, markdownlint, commitlint, jscpd                 |
 
 A Python service therefore never downloads ESLint or TypeScript, and installing the package takes
 seconds instead of over a minute. If tooling cannot be downloaded the check **skips and names the
 reason**. It never reports a pass it did not earn.
 
-| Key | Default | When to touch it |
-| --- | --- | --- |
-| `install.cacheDir` | `~/.cache/pr-checkmate` | A runner with no writable `HOME`, or a path your CI already persists. `PR_CHECKMATE_CACHE_DIR` overrides it |
-| `install.onMissingTool` | `auto` | `error` — a check that cannot run should redden the build rather than skip. `skip` — never fetch, accept the gap |
-| `install.offline` | `false` | Closed network: forbid every fetch. Warm the cache first — [Running in CI](ci-setup.md#air-gapped-and-cached-runners) |
-| `install.strategy` | `adaptive` | `manual` — the tools are already on the runner. `eager` — fetch everything regardless of what this repository contains |
-| `install.reuseLocal` | `compatible` | `off` for reproducibility: always our pinned copy, never the one in your `node_modules` |
-| `install.deny` | — | Packages that must never be downloaded, by name |
-| `install.profiles` / `excludeProfiles` | — | Decide a toolchain by hand instead of by file counts. Exclusion wins |
-| `install.waitTimeoutMs` / `installTimeoutMs` | `120000` / `300000` | Slow mirror, or a matrix build where jobs queue behind one install |
+| Key                                          | Default                 | When to touch it                                                                                                       |
+| -------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `install.cacheDir`                           | `~/.cache/pr-checkmate` | A runner with no writable `HOME`, or a path your CI already persists. `PR_CHECKMATE_CACHE_DIR` overrides it            |
+| `install.onMissingTool`                      | `auto`                  | `error` — a check that cannot run should redden the build rather than skip. `skip` — never fetch, accept the gap       |
+| `install.offline`                            | `false`                 | Closed network: forbid every fetch. Warm the cache first — [Running in CI](ci-setup.md#air-gapped-and-cached-runners)  |
+| `install.strategy`                           | `adaptive`              | `manual` — the tools are already on the runner. `eager` — fetch everything regardless of what this repository contains |
+| `install.reuseLocal`                         | `compatible`            | `off` for reproducibility: always our pinned copy, never the one in your `node_modules`                                |
+| `install.deny`                               | —                       | Packages that must never be downloaded, by name                                                                        |
+| `install.profiles` / `excludeProfiles`       | —                       | Decide a toolchain by hand instead of by file counts. Exclusion wins                                                   |
+| `install.waitTimeoutMs` / `installTimeoutMs` | `120000` / `300000`     | Slow mirror, or a matrix build where jobs queue behind one install                                                     |
 
 `install.prewarm` is accepted and ignored. It would mean warming the cache during `npm install`,
 which needs a postinstall hook — npm inside npm on every install of a supply-chain tool. Use the
@@ -329,4 +330,29 @@ left blocking on purpose.
 ---
 
 <!-- docs-nav -->
+
 [Docs](README.md) · **Config guide** · [Check reference](checks/INDEX.md) · [How checks work](checks/concepts.md) · [Running in CI](ci-setup.md) · [Migrating](migrating.md) · [Architecture](architecture-and-approach.md) · [Authoring a check](authoring-checks.md)
+
+## Who sets the rules
+
+In a CI pull-request run `pr-checkmate.json` and the gitleaks files are read from the base branch, so
+a pull request cannot relax its own review. Changes to them apply after merge. If the base branch has
+no `pr-checkmate.json`, the defaults apply. To read the pull request's copy, set
+`"policy": { "source": "head" }` on the base branch, or `PR_CHECKMATE_POLICY_SOURCE=head`.
+
+Only those are pinned. Lint, format and spelling configs and ignore files are still read from the
+pull request: Gate Tampering reports changes to them, and `gateTampering.severity: "error"` makes it
+block. Push builds that are not pull requests use the checked-out config.
+
+A `pr-checkmate.json` that is not valid JSON fails the run.
+
+## When a tool does not run
+
+`run.onToolFailure` is `"warn"` or `"error"`, or a map by check name with `default`. Security Scan
+defaults to `"error"`, everything else to `"warn"`.
+
+## Credentials
+
+Tools run without variables that look like secrets (`*TOKEN`, `*SECRET`, `*PASSWORD`, `*API_KEY`).
+Name exceptions in `childEnv.allow`. `npm audit` and `npm outdated` keep them unless the change
+touches a `.npmrc`.

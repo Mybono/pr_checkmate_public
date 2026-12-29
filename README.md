@@ -15,7 +15,7 @@
 > A security-first PR gate for CI: secret scanning, dependency vulnerability checks, and
 > a CycloneDX SBOM plus an independent
 > [VirusTotal scan](https://github.com/Mybono/pr_checkmate_public/releases/latest) of the
-> exact published tarball on every release — plus 54 code-quality checks across 11
+> exact published tarball on every release — plus 60 code-quality checks across 11
 > languages, bundled. One npm package, one `pr-checkmate.json`, no per-language toolchain
 > setup for the bundled ones. Also an [MCP server](#ai-agents-mcp) and a
 > [Claude Code plugin](#ai-agents-mcp): your AI coding agent runs the same gate while it writes code.
@@ -157,7 +157,7 @@ every language.
 
 ## Checks
 
-55 checks, run in parallel within each phase:
+61 checks, run in parallel within each phase:
 
 | Group | Count | What it covers |
 |---|---|---|

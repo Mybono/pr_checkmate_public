@@ -1,7 +1,8 @@
 # Check Reference
 
 <!-- docs-nav -->
- · [AI agents](../ai-agents.md) · [Claude Code plugin](../claude-code-plugin.md)
+
+· [AI agents](../ai-agents.md) · [Claude Code plugin](../claude-code-plugin.md)
 [Docs](../README.md) · [Config guide](../config-guide.md) · **Check reference** · [How checks work](../checks/concepts.md) · [Running in CI](../ci-setup.md) · [Migrating](../migrating.md) · [Architecture](../architecture-and-approach.md) · [Authoring a check](../authoring-checks.md)
 
 ---
@@ -111,15 +112,21 @@ Cross-language quality gates.
 
 Secret scanning and diff-level security review.
 
-| Check                                                  | Phase         | CLI command           | Config key           |
-| ------------------------------------------------------ | ------------- | --------------------- | -------------------- |
-| [Security Scan](security/security-scan.md)             | **blocking**  | `security`            | `security.gitleaks`  |
-| [Diff Security](security/diff-security.md)             | informational | `diff-security`       | `diffSecurity`       |
-| [Dockerfile Security](security/dockerfile-security.md) | informational | `dockerfile-security` | `dockerfileSecurity` |
-| [Migration Safety](security/migration-safety.md)       | informational | `migration-safety`    | `migrationSafety`    |
-| [Sensitive Files](security/sensitive-files.md)         | informational | `sensitive-files`     | `sensitiveFileGuard` |
-| [Workflow Security](security/workflow-security.md)     | informational | `workflow-security`   | `workflowSecurity`   |
-| [Agent Instructions](security/agent-instructions.md)   | informational | `agent-instructions`  | `agentInstructions`  |
+| Check                                                  | Phase         | CLI command           | Config key            |
+| ------------------------------------------------------ | ------------- | --------------------- | --------------------- |
+| [Security Scan](security/security-scan.md)             | **blocking**  | `security`            | `security.gitleaks`   |
+| [Diff Security](security/diff-security.md)             | informational | `diff-security`       | `diffSecurity`        |
+| [Dockerfile Security](security/dockerfile-security.md) | informational | `dockerfile-security` | `dockerfileSecurity`  |
+| [Migration Safety](security/migration-safety.md)       | informational | `migration-safety`    | `migrationSafety`     |
+| [Sensitive Files](security/sensitive-files.md)         | informational | `sensitive-files`     | `sensitiveFileGuard`  |
+| [Workflow Security](security/workflow-security.md)     | informational | `workflow-security`   | `workflowSecurity`    |
+| [Agent Instructions](security/agent-instructions.md)   | informational | `agent-instructions`  | `agentInstructions`   |
+| [Gate Tampering](security/gate-tampering.md)           | informational | `gate-tampering`      | `gateTampering`       |
+| [Dependency Vetting](security/dependency-vetting.md)   | **blocking**  | `dependency-vetting`  | `dependencyVetting`   |
+| [Lockfile Integrity](security/lockfile-integrity.md)   | **blocking**  | `lockfile-integrity`  | `lockfileIntegrity`   |
+| [Package Manager Config](security/package-manager.md)  | **blocking**  | `package-manager`     | `packageManagerGuard` |
+| [Trojan Source](security/trojan-source.md)             | **blocking**  | `trojan-source`       | `trojanSource`        |
+| [Committed Artifacts](security/committed-artifacts.md) | informational | `artifacts`           | `committedArtifacts`  |
 
 ---
 

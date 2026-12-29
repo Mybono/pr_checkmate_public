@@ -15,25 +15,25 @@ rather than advice.
 
 ### What it looks for
 
-| Finding | Risk |
-|---|---|
-| `DROP TABLE` · `DROP COLUMN` · `TRUNCATE` | Irreversible data loss |
-| `RENAME COLUMN` / `RENAME TABLE` | Breaks any code still reading the old name — needs a two-phase deploy |
-| `DROP CONSTRAINT` / `DROP INDEX` | Silently removes an invariant or a performance guarantee |
-| `ALTER COLUMN … SET NOT NULL` | Locks the table and fails outright if any existing row is `NULL` |
-| `ADD COLUMN … NOT NULL` with no `DEFAULT` | The classic breakage: fine on an empty table, fails or locks on a populated one |
-| `op.drop_column` · `op.drop_table` · `op.drop_constraint` | The same operations expressed through Alembic |
+| Finding                                                   | Risk                                                                            |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `DROP TABLE` · `DROP COLUMN` · `TRUNCATE`                 | Irreversible data loss                                                          |
+| `RENAME COLUMN` / `RENAME TABLE`                          | Breaks any code still reading the old name — needs a two-phase deploy           |
+| `DROP CONSTRAINT` / `DROP INDEX`                          | Silently removes an invariant or a performance guarantee                        |
+| `ALTER COLUMN … SET NOT NULL`                             | Locks the table and fails outright if any existing row is `NULL`                |
+| `ADD COLUMN … NOT NULL` with no `DEFAULT`                 | The classic breakage: fine on an empty table, fails or locks on a populated one |
+| `op.drop_column` · `op.drop_table` · `op.drop_constraint` | The same operations expressed through Alembic                                   |
 
 The `NOT NULL` without `DEFAULT` rule is a conjunction rather than a keyword match — the line must
 contain `ADD COLUMN` **and** `NOT NULL` **and not** `DEFAULT`.
 
-| Property | Value |
-|---|---|
-| Display name | `Migration Safety` |
-| Phase | `informational` |
-| CLI command | `npx pr-checkmate migration-safety` |
-| Config key | `migrationSafety` |
-| Source | `src/core/checks/security/migration-safety.ts` |
+| Property     | Value                                          |
+| ------------ | ---------------------------------------------- |
+| Display name | `Migration Safety`                             |
+| Phase        | `informational`                                |
+| CLI command  | `npx pr-checkmate migration-safety`            |
+| Config key   | `migrationSafety`                              |
+| Source       | `src/core/checks/security/migration-safety.ts` |
 
 ## When it applies
 
@@ -50,11 +50,11 @@ most projects. `ignoreDirs` still applies.
 
 ## Configuration
 
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `migrationSafety.enabled` | boolean | `true` | Set `false` to skip the check |
-| `migrationSafety.severity` | `error` \| `warn` | `"warn"` | `error` **fails** the run; `warn` advises |
-| `migrationSafety.paths` | string[] | see below | Globs treated as migrations. Setting this **replaces** the defaults |
+| Key                        | Type              | Default   | Meaning                                                             |
+| -------------------------- | ----------------- | --------- | ------------------------------------------------------------------- |
+| `migrationSafety.enabled`  | boolean           | `true`    | Set `false` to skip the check                                       |
+| `migrationSafety.severity` | `error` \| `warn` | `"warn"`  | `error` **fails** the run; `warn` advises                           |
+| `migrationSafety.paths`    | string[]          | see below | Globs treated as migrations. Setting this **replaces** the defaults |
 
 Default `paths`:
 
@@ -62,7 +62,7 @@ Default `paths`:
 ["**/migrations/**", "**/migrate/**", "**/db/migrate/**", "**/versions/**", "**/*.sql"]
 ```
 
-`**/db/migrate/**` covers Rails and `**/versions/**` covers Alembic. Note that `**/*.sql` means *any*
+`**/db/migrate/**` covers Rails and `**/versions/**` covers Alembic. Note that `**/*.sql` means _any_
 SQL file counts as a migration, wherever it lives.
 
 > `paths` is read by the check but is **not** declared in `pr-checkmate.schema.json`, so your editor
@@ -101,7 +101,7 @@ wins, since it is applied to the outcome after the check returns.
 ## Working with a finding
 
 The point of the check is to force the two-phase pattern for anything destructive. A rename, for
-instance, is safe as *add new → backfill → switch reads → drop old across two deploys*, and unsafe as a
+instance, is safe as _add new → backfill → switch reads → drop old across two deploys_, and unsafe as a
 single `RENAME COLUMN`. When the migration genuinely is safe — a new table, an empty environment — accept
 the specific line:
 
@@ -114,11 +114,11 @@ ALTER TABLE users DROP COLUMN legacy_flag; -- pr-checkmate-ignore — column add
 - Severity affects **both** the log level and the outcome: `error` logs with ❌ and returns `fail`,
   `warn` logs with ⚠️ and returns `warn`.
 - The summary is compact — `2× DROP COLUMN, 1× SET NOT NULL` — built by truncating each label at its
-  ` — ` explanation.
+  `—` explanation.
 - The log shows at most **2 examples per finding label**; matched lines are trimmed to 120 characters.
 - Comments are stripped before matching, so a statement you have deliberately disabled is not
   reported: `-- DROP TABLE users;` in SQL and `# op.drop_table("t")` in an Alembic migration are both
-  clean. A comment *after* a live statement changes nothing — `DROP TABLE users; -- cleaning up` is
+  clean. A comment _after_ a live statement changes nothing — `DROP TABLE users; -- cleaning up` is
   still a finding, because the code before the comment is still code.
 - Only added lines are scanned. Deleting a migration file is not reported here — that shows up in
   [Sensitive Files](sensitive-files.md) only if the path matches one of its categories.

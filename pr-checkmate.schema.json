@@ -24,7 +24,7 @@
       "default": "."
     },
     "excludePaths": {
-      "description": "Files and folders no check ever looks at, as globs (\"src/generated/**\", \"vendor/legacy.ts\", \"**/*.min.js\"). Unlike ignoreDirs \u2014 which matches a directory NAME on any segment \u2014 this addresses one path or one file.",
+      "description": "Files and folders no check ever looks at, as globs (\"src/generated/**\", \"vendor/legacy.ts\", \"**/*.min.js\"). Unlike ignoreDirs — which matches a directory NAME on any segment — this addresses one path or one file.",
       "type": "array",
       "items": {
         "type": "string"
@@ -250,6 +250,14 @@
               "description": "Caps the whole-repository history scan used when there is no diff range (a local run or --full) to the last N commits. Ignored in a PR run, which scans the diff range.",
               "type": "integer",
               "minimum": 1
+            },
+            "sha256": {
+              "type": "string",
+              "description": "SHA-256 of the release archive, for a version with no pinned checksum."
+            },
+            "allowNewInlineComments": {
+              "type": "boolean",
+              "description": "Whether a gitleaks:allow comment added by the PR itself counts. Default false when settings come from the base branch."
             }
           }
         },
@@ -278,7 +286,7 @@
       "description": "Secret scanning (gitleaks) and npm audit."
     },
     "mergeConflict": {
-      "description": "Conflict markers left in a file. Blocking by default \u2014 this is breakage, not an opinion.",
+      "description": "Conflict markers left in a file. Blocking by default — this is breakage, not an opinion.",
       "type": "object",
       "properties": {
         "enabled": {
@@ -379,7 +387,7 @@
       "type": "object",
       "properties": {
         "ignorePaths": {
-          "description": "Globs for files this check never looks at \u2014 the exclusion for a single false positive (a .pem fixture). Unlike \"ignore\", it does not silence a whole category.",
+          "description": "Globs for files this check never looks at — the exclusion for a single false positive (a .pem fixture). Unlike \"ignore\", it does not silence a whole category.",
           "type": "array",
           "items": {
             "type": "string"
@@ -545,7 +553,7 @@
           "default": true
         }
       },
-      "description": "Validates the pull request description \u2014 minimum length, ticket reference."
+      "description": "Validates the pull request description — minimum length, ticket reference."
     },
     "cpp": {
       "$ref": "#/$defs/toggle"
@@ -616,7 +624,7 @@
           "enum": ["auto", "always", "never"]
         },
         "onDegradedScope": {
-          "description": "What to do when a CI run wanted a diff range, could not build one, and fell back to a full scan \u2014 which silently drops every diff-only check. Never triggers outside CI.",
+          "description": "What to do when a CI run wanted a diff range, could not build one, and fell back to a full scan — which silently drops every diff-only check. Never triggers outside CI.",
           "enum": ["warn", "error", "off"]
         },
         "concurrency": {
@@ -645,6 +653,20 @@
         "fullScanBehaviour": {
           "description": "What checks that can work either way do with no diff range (--full, or a local run on the default branch). \"scan\" (default) reviews every tracked file; \"skip\" reports a skip.",
           "enum": ["scan", "skip"]
+        },
+        "onToolFailure": {
+          "description": "What happens when a check's tool did not run: \"warn\" reports, \"error\" fails. A map sets it per check name, with \"default\" for the rest. Defaults: \"error\" for Security Scan, \"warn\" otherwise.",
+          "oneOf": [
+            {
+              "enum": ["warn", "error"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "enum": ["warn", "error"]
+              }
+            }
+          ]
         }
       }
     },
@@ -665,7 +687,7 @@
           "type": "number"
         },
         "retries": {
-          "description": "Attempts per request for retryable failures \u2014 5xx, 429, network (default 3).",
+          "description": "Attempts per request for retryable failures — 5xx, 429, network (default 3).",
           "type": "number"
         },
         "maxPages": {
@@ -697,12 +719,12 @@
       }
     },
     "commands": {
-      "description": "Quick CLI reference written by init. Informational only \u2014 ignored at runtime.",
+      "description": "Quick CLI reference written by init. Informational only — ignored at runtime.",
       "type": "object",
       "additionalProperties": true
     },
     "documentation": {
-      "description": "Documentation links written by init. Informational only \u2014 ignored at runtime.",
+      "description": "Documentation links written by init. Informational only — ignored at runtime.",
       "type": "object",
       "additionalProperties": true
     },
@@ -804,7 +826,7 @@
           "default": "~/.cache/pr-checkmate"
         },
         "prewarm": {
-          "description": "NOT IMPLEMENTED \u2014 accepted and ignored. Warming the cache would need a postinstall hook, which would run npm inside npm on every install of this package; for a supply-chain tool that is not a trade worth making. Pre-warm with \"npx pr-checkmate install --all\" instead. Documented as inert rather than quietly doing nothing.",
+          "description": "NOT IMPLEMENTED — accepted and ignored. Warming the cache would need a postinstall hook, which would run npm inside npm on every install of this package; for a supply-chain tool that is not a trade worth making. Pre-warm with \"npx pr-checkmate install --all\" instead. Documented as inert rather than quietly doing nothing.",
           "type": "boolean",
           "default": true
         },
@@ -1073,7 +1095,7 @@
       }
     },
     "log": {
-      "description": "Diagnostic output \u2014 the running commentary around the run, as opposed to the summary it produces.",
+      "description": "Diagnostic output — the running commentary around the run, as opposed to the summary it produces.",
       "type": "object",
       "properties": {
         "level": {
@@ -1126,19 +1148,268 @@
           "default": "latest"
         }
       }
+    },
+    "policy": {
+      "description": "Where the gate reads its own settings in a CI pull-request run.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": ["base", "head"],
+          "default": "base",
+          "description": "\"base\": the base branch, so a PR cannot relax its own review. \"head\": the PR's copy."
+        }
+      }
+    },
+    "childEnv": {
+      "description": "Child processes get the environment without credentials.",
+      "type": "object",
+      "properties": {
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Variable names passed through although they look like secrets."
+        }
+      }
+    },
+    "gateTampering": {
+      "description": "Changes to the gate's own config, and new suppression comments.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warn"],
+          "description": "Whether findings fail the run or only advise."
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Gate config globs. Replaces the defaults."
+        },
+        "markers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Suppression markers. Replaces the defaults."
+        },
+        "ignorePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Globs of files this check skips."
+        }
+      }
+    },
+    "dependencyVetting": {
+      "description": "Registry and advisory lookup of newly added dependencies.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warn"],
+          "description": "Whether findings fail the run or only advise."
+        },
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Package names or globs never looked up."
+        },
+        "reportReview": {
+          "type": "boolean",
+          "description": "Also report packages that only deserve a look.",
+          "default": false
+        },
+        "maxDependencies": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 30,
+          "description": "How many new packages one run looks up."
+        }
+      }
+    },
+    "lockfileIntegrity": {
+      "description": "Download hosts and integrity hashes in lockfiles.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warn"],
+          "description": "Whether findings fail the run or only advise."
+        },
+        "allowedHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Registry hosts allowed. Replaces the defaults."
+        },
+        "requireIntegrity": {
+          "type": "boolean",
+          "description": "Report entries without an integrity hash.",
+          "default": true
+        },
+        "ignorePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Globs of files this check skips."
+        }
+      }
+    },
+    "packageManagerGuard": {
+      "description": "Changes to .npmrc, pip.conf and similar.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warn"],
+          "description": "Whether findings fail the run or only advise."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "File globs. Replaces the defaults."
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Regular expressions matched against added lines. Replaces the defaults."
+        },
+        "ignorePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Globs of files this check skips."
+        }
+      }
+    },
+    "trojanSource": {
+      "description": "Bidirectional and invisible Unicode characters in source.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warn"],
+          "description": "Whether findings fail the run or only advise."
+        },
+        "checkInvisible": {
+          "type": "boolean",
+          "description": "Also report zero-width characters.",
+          "default": true
+        },
+        "ignorePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Globs of files this check skips."
+        }
+      }
+    },
+    "committedArtifacts": {
+      "description": "Binaries, installed dependencies, new executables and escaping symlinks.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warn"],
+          "description": "Whether findings fail the run or only advise."
+        },
+        "binaries": {
+          "type": "boolean",
+          "description": "Report binary files.",
+          "default": true
+        },
+        "executables": {
+          "type": "boolean",
+          "description": "Report new executables without a shebang.",
+          "default": true
+        },
+        "symlinks": {
+          "type": "boolean",
+          "description": "Report links leading outside the repository.",
+          "default": true
+        },
+        "vendoredDirs": {
+          "type": "boolean",
+          "description": "Report committed node_modules and virtualenvs.",
+          "default": true
+        },
+        "binaryExtensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Extensions counted as binary. Replaces the defaults."
+        },
+        "ignorePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Globs of files this check skips."
+        }
+      }
     }
   },
   "$defs": {
     "grypeScanEnvOverrides": {
       "type": "object",
       "properties": {
-        "enabled": { "type": "boolean" },
+        "enabled": {
+          "type": "boolean"
+        },
         "minSeverity": {
           "type": "string",
           "enum": ["negligible", "low", "medium", "high", "critical"]
         },
-        "ignore": { "type": "array", "items": { "type": "string" } },
-        "timeoutMs": { "type": "number" }
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timeoutMs": {
+          "type": "number"
+        }
       }
     },
     "toggle": {
@@ -1233,7 +1504,7 @@
           }
         },
         "disablePatterns": {
-          "description": "Built-in rules to switch off by label substring \u2014 the rule never runs.",
+          "description": "Built-in rules to switch off by label substring — the rule never runs.",
           "type": "array",
           "items": {
             "type": "string"
@@ -1261,7 +1532,7 @@
                 "enum": ["error", "warn"]
               },
               "view": {
-                "description": "\"code\" matches with string literals blanked out \u2014 use it to find a call, not text inside a string.",
+                "description": "\"code\" matches with string literals blanked out — use it to find a call, not text inside a string.",
                 "enum": ["raw", "code"]
               },
               "flags": {
@@ -1275,7 +1546,7 @@
           "type": "integer",
           "minimum": 0,
           "default": 10,
-          "description": "Added lines a value stays tainted for, connecting an interpolated string assigned on one line to a query on a later line. 0 disables the cross-line heuristic. Advisory only \u2014 it has no scopes and no reassignment tracking, so it never blocks a run."
+          "description": "Added lines a value stays tainted for, connecting an interpolated string assigned on one line to a query on a later line. 0 disables the cross-line heuristic. Advisory only — it has no scopes and no reassignment tracking, so it never blocks a run."
         }
       }
     },
